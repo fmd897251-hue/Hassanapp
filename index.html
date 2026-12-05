@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyHub Pro — Smart Study Companion</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Tone.js for crisp Web Audio synthesizer chimes (no external sound URLs needed) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom scrollbar & utility animations */
+    body {
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* 3D Flashcard Flip Mechanics */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    /* Smooth circular SVG timer ring */
+    .progress-ring__circle {
+      transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Hide scrollbar for horizontal mobile nav */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Ambient Zen Mode Overlay */
+    .zen-backdrop {
+      background: radial-gradient(circle at center, #1e1b4b 0%, #090d16 100%);
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Zen Ambient Focus Overlay -->
+  <div id="zen-overlay" class="fixed inset-0 z-50 zen-backdrop text-white hidden flex-col items-center justify-center p-6 text-center transition-opacity duration-300">
+    <button onclick="toggleZenMode()" class="absolute top-6 right-6 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-medium backdrop-blur-md transition flex items-center gap-2">
+      <i class="fa-solid fa-compress"></i> Exit Focus Mode
+    </button>
+    <p class="text-indigo-300 uppercase tracking-widest text-xs font-bold mb-3">Deep Focus Mode • Shanti se Padhai</p>
+    <h2 id="zen-mode-label" class="text-2xl md:text-3xl font-bold mb-6 text-white/90">Focus Session</h2>
+    <div id="zen-timer-display" class="font-mono text-7xl md:text-9xl font-bold tracking-tight text-white mb-8 select-none">25:00</div>
+    <div class="flex items-center gap-4">
+      <button onclick="toggleTimer()" id="zen-start-btn" class="px-8 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-bold text-lg shadow-lg shadow-indigo-600/30 transition active:scale-95">
+        <i class="fa-solid fa-play mr-2"></i> Start
+      </button>
+      <button onclick="resetTimer()" class="px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/20 font-semibold text-lg transition active:scale-95">
+        <i class="fa-solid fa-rotate-right"></i>
+      </button>
+    </div>
+    <p class="mt-10 text-sm text-slate-400 max-w-md italic">"Success is the sum of small efforts, repeated day in and day out."</p>
+  </div>
+
+  <!-- Top App Header -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
+          <i class="fa-solid fa-graduation-cap text-lg"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg sm:text-xl tracking-tight leading-none">StudyHub <span class="text-indigo-600 dark:text-indigo-400">Pro</span></h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">Smart Padhai Companion</p>
+        </div>
+      </div>
+
+      <!-- Right Quick Stats & Theme Toggle -->
+      <div class="flex items-center gap-2 sm:gap-4">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/70 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 text-xs font-bold">
+          <i class="fa-solid fa-fire text-amber-500"></i>
+          <span id="header-streak">1 Day Streak</span>
+        </div>
+
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/70 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
+          <i class="fa-solid fa-clock"></i>
+          <span id="header-minutes">0m Today</span>
+        </div>
+
+        <button onclick="toggleTheme()" aria-label="Toggle Dark Mode" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
+          <i id="theme-icon" class="fa-solid fa-moon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Layout -->
+  <div class="flex-1 max-w-7xl w-full mx-auto flex flex-col md:flex-row">
+    
+    <!-- Desktop Sidebar Navigation -->
+    <aside class="hidden md:flex flex-col w-64 shrink-0 border-r border-slate-200 dark:border-slate-800 p-4 gap-1.5 bg-white/50 dark:bg-slate-900/30">
+      <div class="text-xs font-bold uppercase tracking-wider text-slate-400 px-3 py-2">Study Tools</div>
+      
+      <button onclick="switchTab('pomodoro')" data-tab="pomodoro" class="nav-btn active flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition text-left">
+        <i class="fa-solid fa-stopwatch w-5 text-center"></i>
+        <div>
+          <div>Focus Timer</div>
+          <div class="text-[11px] font-normal opacity-75">Pomodoro & Deep Work</div>
+        </div>
+      </button>
+
+      <button onclick="switchTab('planner')" data-tab="planner" class="nav-btn flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition text-left">
+        <i class="fa-solid fa-list-check w-5 text-center"></i>
+        <div>
+          <div>Study Planner</div>
+          <div class="text-[11px] font-normal opacity-75">Tasks & Exam Countdown</div>
+        </div>
+      </button>
+
+      <button onclick="switchTab('flashcards')" data-tab="flashcards" class="nav-btn flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition text-left">
+        <i class="fa-solid fa-layer-group w-5 text-center"></i>
+        <div>
+          <div>Cards & Quiz</div>
+          <div class="text-[11px] font-normal opacity-75">Flashcards & MCQ Test</div>
+        </div>
+      </button>
+
+      <button onclick="switchTab('vault')" data-tab="vault" class="nav-btn flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition text-left">
+        <i class="fa-solid fa-book-open w-5 text-center"></i>
+        <div>
+          <div>Formula & Notes</div>
+          <div class="text-[11px] font-normal opacity-75">Quick Sheets & Scratchpad</div>
+        </div>
+      </button>
+
+      <button onclick="switchTab('stats')" data-tab="stats" class="nav-btn flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition text-left">
+        <i class="fa-solid fa-chart-line w-5 text-center"></i>
+        <div>
+          <div>Stats & Streak</div>
+          <div class="text-[11px] font-normal opacity-75">Progress & Motivation</div>
+        </div>
+      </button>
+
+      <!-- Sidebar Exam Mini Card -->
+      <div class="mt-auto p-4 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white shadow-lg shadow-indigo-500/20">
+        <div class="flex items-center justify-between text-xs text-indigo-200 font-semibold mb-1">
+          <span>NEXT EXAM</span>
+          <i class="fa-solid fa-calendar-day"></i>
+        </div>
+        <div id="sidebar-exam-name" class="font-bold text-sm truncate">Annual Exams</div>
+        <div id="sidebar-exam-days" class="text-2xl font-extrabold mt-1">Set Date →</div>
+      </div>
+    </aside>
+
+    <!-- Main Dynamic Content Area -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 pb-24 md:pb-8 overflow-y-auto">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: POMODORO FOCUS TIMER                               -->
+      <!-- ========================================================= -->
+      <section id="tab-pomodoro" class="tab-section space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold tracking-tight">Pomodoro Focus Timer</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Timed sessions se bina thake zyada focus ke saath padhai karein.</p>
+          </div>
+          <button onclick="toggleZenMode()" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white hover:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold flex items-center gap-2 shadow-sm transition">
+            <i class="fa-solid fa-expand text-indigo-400"></i> Ambient Focus Mode
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Timer Main Card -->
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col items-center justify-center">
+            
+            <!-- Mode Switch Pills -->
+            <div class="inline-flex p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 mb-6">
+              <button onclick="setTimerMode('work')" id="mode-work-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition">
+                Focus Study
+              </button>
+              <button onclick="setTimerMode('shortBreak')" id="mode-short-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 transition">
+                Short Break
+              </button>
+              <button onclick="setTimerMode('longBreak')" id="mode-long-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 transition">
+                Long Break
+              </button>
+            </div>
+
+            <!-- Circular Progress Ring -->
+            <div class="relative w-60 h-60 sm:w-68 sm:h-68 flex items-center justify-center my-2">
+              <svg class="w-full h-full" viewBox="0 0 220 220">
+                <circle class="text-slate-100 dark:text-slate-800" stroke-width="12" stroke="currentColor" fill="transparent" r="96" cx="110" cy="110" />
+                <circle id="timer-ring" class="progress-ring__circle text-indigo-600 dark:text-indigo-500" stroke-width="12" stroke-dasharray="603.18" stroke-dashoffset="0" stroke-linecap="round" stroke="currentColor" fill="transparent" r="96" cx="110" cy="110" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span id="timer-status-badge" class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">READY TO FOCUS</span>
+                <div id="timer-display" class="font-mono text-5xl sm:text-6xl font-extrabold tracking-tight">25:00</div>
+                <span id="timer-subject-tag" class="mt-2 px-3 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300">General Study</span>
+              </div>
+            </div>
+
+            <!-- Primary Controls -->
+            <div class="flex items-center gap-3 mt-6">
+              <button onclick="toggleTimer()" id="timer-start-btn" class="px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-lg shadow-indigo-600/25 flex items-center gap-2 transition active:scale-95">
+                <i class="fa-solid fa-play"></i> <span>Start Focus</span>
+              </button>
+              <button onclick="resetTimer()" class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition active:scale-95" title="Reset Timer">
+                <i class="fa-solid fa-rotate-right"></i>
+              </button>
+              <button onclick="completeSessionEarly()" class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-600 dark:text-emerald-400 font-semibold transition active:scale-95" title="Log & Complete Session Now">
+                <i class="fa-solid fa-check"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Timer Settings & Presets -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm flex flex-col justify-between space-y-6">
+            <div>
+              <h3 class="font-bold text-base mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-indigo-500"></i> Quick Presets & Settings
+              </h3>
+
+              <!-- Preset Buttons -->
+              <label class="block text-xs font-bold uppercase text-slate-400 mb-2">Study Presets (Work / Break)</label>
+              <div class="grid grid-cols-3 gap-2 mb-5">
+                <button onclick="applyPreset(25, 5)" class="py-2.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 text-xs font-bold transition text-center">
+                  25 / 5m<br><span class="text-[10px] font-normal text-slate-400">Classic</span>
+                </button>
+                <button onclick="applyPreset(50, 10)" class="py-2.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 text-xs font-bold transition text-center">
+                  50 / 10m<br><span class="text-[10px] font-normal text-slate-400">Deep Work</span>
+                </button>
+                <button onclick="applyPreset(15, 3)" class="py-2.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 text-xs font-bold transition text-center">
+                  15 / 3m<br><span class="text-[10px] font-normal text-slate-400">Quick Sprint</span>
+                </button>
+              </div>
+
+              <!-- Custom Inputs -->
+              <div class="grid grid-cols-2 gap-3 mb-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 mb-1">Focus (mins)</label>
+                  <input type="number" id="custom-work-mins" value="25" min="1" max="180" onchange="updateCustomIntervals()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 mb-1">Break (mins)</label>
+                  <input type="number" id="custom-break-mins" value="5" min="1" max="60" onchange="updateCustomIntervals()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+              </div>
+
+              <!-- Current Subject Tag -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Abhi kya padh rahe hain?</label>
+                <select id="timer-subject-select" onchange="updateTimerSubject()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="Mathematics">📐 Mathematics</option>
+                  <option value="Science">🔬 Science</option>
+                  <option value="Social Science">🌍 Social Science</option>
+                  <option value="English">📖 English</option>
+                  <option value="Hindi">🪔 Hindi</option>
+                  <option value="Urdu">🌙 Urdu</option>
+                  <option value="General Study" selected>🎯 General Study</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Session Counter Box -->
+            <div class="p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Sessions Completed</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">Aaj ke Pomodoro rounds</div>
+              </div>
+              <div id="pomodoro-session-count" class="text-3xl font-extrabold text-indigo-700 dark:text-indigo-300 font-mono">0</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: SMART STUDY PLANNER & TO-DO TRACKER                -->
+      <!-- ========================================================= -->
+      <section id="tab-planner" class="tab-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold tracking-tight">Smart Study Planner</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Apne chapters, homework aur exam target ko organize karein.</p>
+          </div>
+        </div>
+
+        <!-- Exam Countdown Banner -->
+        <div class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 rounded-3xl p-6 text-white shadow-lg shadow-indigo-500/20">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider mb-2">
+                <i class="fa-solid fa-bullseye"></i> Exam Countdown Target
+              </span>
+              <h3 id="exam-display-title" class="text-2xl sm:text-3xl font-extrabold">Final Board / Annual Exams</h3>
+              <p id="exam-display-subtitle" class="text-indigo-100 text-sm mt-1">Apni exam date set karein taaki roz countdown dikhe.</p>
+            </div>
+
+            <!-- Countdown Digits -->
+        
