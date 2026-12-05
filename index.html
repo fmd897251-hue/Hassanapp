@@ -1,383 +1,762 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>StudyHub Pro Ultra — Next-Gen Study Command Center</title>
-  <meta name="theme-color" content="#090d16" />
-  <meta name="description" content="Ultimate gamified study companion with Pomodoro Focus Arena, Ambient Sound Synthesizer, 3D Flashcards, MCQ Quiz, Exam Countdown, Formula Vault, and XP Analytics." />
+  <title>StudyHub Pro Max — All-in-One Study Command Center</title>
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="description" content="100% Offline-ready StudyHub Pro Max with Pomodoro Timer, Ambient Sound Synth, Exam Countdown, 3D Flashcards, Timed MCQ Quiz, Formula Vault, and XP Rank Dashboard." />
 
-  <!-- Built-in PWA Manifest & Service Worker Registration -->
-  <link rel="manifest" href="manifest.json" />
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-  </script>
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Font Awesome 6 -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Plus Jakarta Sans', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          }
-        }
-      }
-    };
-  </script>
+  <!-- Inline PWA Manifest Data-URI (Zero External Files Needed) -->
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22StudyHub%20Pro%20Max%22%2C%22short_name%22%3A%22StudyHub%20Max%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0f19%22%2C%22theme_color%22%3A%22%236366f1%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%27110%27%20fill%3D%27%236366f1%27%2F%3E%3Ctext%20x%3D%2750%25%27%20y%3D%2756%25%27%20font-size%3D%27260%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%3E%F0%9F%8E%93%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
 
   <style>
-    * {
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (DARK & LIGHT MODES)
+       ========================================================================== */
+    :root {
+      --bg-base: #070b14;
+      --bg-mesh-1: rgba(99, 102, 241, 0.18);
+      --bg-mesh-2: rgba(168, 85, 247, 0.15);
+      --bg-mesh-3: rgba(6, 182, 212, 0.14);
+      --surface: rgba(15, 23, 42, 0.78);
+      --surface-solid: #111827;
+      --surface-elevated: rgba(30, 41, 59, 0.85);
+      --border: rgba(99, 102, 241, 0.25);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-primary: #6366f1;
+      --accent-secondary: #8b5cf6;
+      --accent-cyan: #22d3ee;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --shadow-card: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+      --shadow-glow: 0 0 24px rgba(99, 102, 241, 0.35);
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg-base: #f1f5f9;
+      --bg-mesh-1: rgba(99, 102, 241, 0.10);
+      --bg-mesh-2: rgba(168, 85, 247, 0.08);
+      --bg-mesh-3: rgba(6, 182, 212, 0.09);
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
+      --surface-elevated: #f8fafc;
+      --border: rgba(99, 102, 241, 0.22);
+      --border-subtle: rgba(15, 23, 42, 0.09);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-cyan: #0284c7;
+      --shadow-card: 0 10px 28px -8px rgba(15, 23, 42, 0.09);
+      --shadow-glow: 0 6px 20px rgba(99, 102, 241, 0.22);
+    }
+
+    /* ==========================================================================
+       2. GLOBAL RESET & BASE STYLES
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      overflow-x: hidden;
-    }
-
-    /* Animated Cyberpunk Mesh Backdrop */
-    .dark body {
-      background-color: #060913;
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
       background-image:
-        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.16) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.14) 0px, transparent 50%),
-        radial-gradient(at 50% 100%, rgba(6, 182, 212, 0.12) 0px, transparent 55%);
+        radial-gradient(circle at 0% 0%, var(--bg-mesh-1) 0%, transparent 50%),
+        radial-gradient(circle at 100% 10%, var(--bg-mesh-2) 0%, transparent 50%),
+        radial-gradient(circle at 50% 100%, var(--bg-mesh-3) 0%, transparent 55%);
       background-attachment: fixed;
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
 
-    /* Glassmorphism Cards */
-    .glass-card {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(226, 232, 240, 0.9);
-    }
-    .dark .glass-card {
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(99, 102, 241, 0.22);
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
     }
 
-    /* Neon Glow Utilities */
-    .neon-glow {
-      box-shadow: 0 0 25px rgba(99, 102, 241, 0.35), inset 0 0 12px rgba(99, 102, 241, 0.15);
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
     }
 
-    /* Circular Timer Ring */
-    .progress-ring__circle {
-      transition: stroke-dashoffset 0.45s cubic-bezier(0.4, 0, 0.2, 1);
-      transform: rotate(-90deg);
-      transform-origin: 50% 50%;
+    button:active {
+      transform: scale(0.97);
     }
 
-    /* 3D Flashcard Flip */
-    .perspective-1000 {
-      perspective: 1200px;
-    }
-    .transform-style-3d {
-      transform-style: preserve-3d;
-    }
-    .backface-hidden {
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-    }
-    .rotate-y-180 {
-      transform: rotateY(180deg);
+    svg.icon {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
     }
 
-    /* Breathing Pulse Animation for Zen Mode */
-    @keyframes zenBreathe {
-      0%, 100% { transform: scale(1); opacity: 0.45; }
-      50% { transform: scale(1.18); opacity: 0.85; }
-    }
-    .zen-orb {
-      animation: zenBreathe 7s ease-in-out infinite;
+    /* ==========================================================================
+       3. LAYOUT SHELL: TOP HEADER, SIDEBAR & BOTTOM MOBILE DOCK
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
     }
 
-    /* Tab Fade In */
-    @keyframes tabSlide {
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #6366f1, #a855f7, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .badge-max {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-elevated);
+    }
+
+    .hud-pill.streak {
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .hud-pill.focus {
+      color: var(--accent-cyan);
+      border-color: rgba(34, 211, 238, 0.35);
+      background: rgba(34, 211, 238, 0.10);
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      transition: 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent-primary);
+    }
+
+    /* Main Container */
+    .workspace {
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+    }
+
+    /* Desktop Sidebar */
+    .sidebar {
+      display: none;
+      width: 260px;
+      flex-shrink: 0;
+      padding: 20px 14px;
+      border-right: 1px solid var(--border-subtle);
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 860px) {
+      .sidebar {
+        display: flex;
+      }
+      .mobile-dock {
+        display: none !important;
+      }
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 16px;
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, #6366f1, #7c3aed);
+      color: #ffffff;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .nav-item small {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 500;
+      opacity: 0.82;
+    }
+
+    /* Mobile Bottom Dock */
+    .mobile-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
+    }
+
+    .dock-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 5px 2px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      border-radius: 12px;
+      transition: 0.2s;
+    }
+
+    .dock-btn.active {
+      color: var(--accent-cyan);
+      font-weight: 800;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      padding: 20px 16px 96px;
+      min-width: 0;
+    }
+
+    @media (min-width: 860px) {
+      .main-content {
+        padding: 28px 28px 40px;
+      }
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeSlide 0.26s ease-out;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .tab-animate {
-      animation: tabSlide 0.28s ease-out forwards;
+
+    /* ==========================================================================
+       4. REUSABLE CARDS, FORMS & BUTTONS
+       ========================================================================== */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
     }
 
-    /* Hide Scrollbars on Horizontal Pills */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  </style>
-</head>
+    .section-head h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
 
-<body class="bg-slate-50 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+    .section-head p {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
 
-  <!-- Confetti Overlay Canvas -->
-  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+    .glass-card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
 
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed top-20 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
 
-  <!-- FULL-SCREEN ZEN / DEEP FOCUS OVERLAY -->
-  <div id="zen-overlay" class="fixed inset-0 z-50 bg-[#050811] text-white hidden flex-col items-center justify-between p-6 sm:p-10 text-center overflow-hidden">
-    <!-- Ambient Breathing Glow Orb -->
-    <div class="zen-orb absolute w-80 h-80 sm:w-[460px] sm:h-[460px] rounded-full bg-gradient-to-tr from-indigo-600/30 via-purple-600/25 to-cyan-500/30 blur-3xl pointer-events-none"></div>
+    @media (min-width: 960px) {
+      .grid-2 {
+        grid-template-columns: 1.2fr 1fr;
+      }
+      .grid-equal {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
 
-    <!-- Top Bar -->
-    <div class="relative z-10 w-full max-w-4xl flex items-center justify-between">
-      <div class="flex items-center gap-2.5 text-left">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-        <div>
-          <div class="text-xs font-extrabold uppercase tracking-widest text-indigo-400">Deep Focus Sanctuary</div>
-          <div id="zen-live-clock" class="text-xs font-mono text-slate-400">10:30 AM</div>
-        </div>
-      </div>
-      <button onclick="toggleZenMode()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-bold backdrop-blur-md transition flex items-center gap-2">
-        <i class="fa-solid fa-compress"></i> Exit Zen
-      </button>
-    </div>
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #6366f1, #7c3aed);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      box-shadow: var(--shadow-glow);
+      transition: 0.2s ease;
+    }
 
-    <!-- Center Timer -->
-    <div class="relative z-10 flex flex-col items-center my-auto">
-      <span id="zen-subject-badge" class="px-4 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-bold tracking-wider uppercase mb-4">
-        🎯 General Study
-      </span>
-      <div id="zen-timer-display" class="font-mono text-7xl sm:text-9xl font-extrabold tracking-tight bg-gradient-to-b from-white via-white to-indigo-300 bg-clip-text text-transparent select-none">
-        25:00
-      </div>
-      <p id="zen-mode-subtitle" class="text-sm sm:text-base text-slate-400 font-medium mt-3">Breathe in focus. Distractions off.</p>
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
 
-      <div class="flex items-center gap-4 mt-8">
-        <button onclick="toggleTimer()" id="zen-start-btn" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 font-extrabold text-base sm:text-lg shadow-xl shadow-indigo-600/30 transition active:scale-95">
-          <i class="fa-solid fa-play mr-2"></i> Start Focus
-        </button>
-        <button onclick="resetTimer()" class="p-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/10 text-lg transition active:scale-95" title="Reset">
-          <i class="fa-solid fa-rotate-right"></i>
-        </button>
-      </div>
-    </div>
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 13px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      transition: 0.2s ease;
+    }
 
-    <!-- Bottom Quote Ticker -->
-    <div class="relative z-10 max-w-xl">
-      <p id="zen-quote" class="text-xs sm:text-sm text-indigo-200/80 italic">"Padhai ko bojh nahi, apni superpower samjho."</p>
-    </div>
-  </div>
+    .btn-secondary:hover {
+      border-color: var(--accent-primary);
+    }
 
-  <!-- TOP COMMAND HEADER -->
-  <header class="sticky top-0 z-30 glass-card border-b border-slate-200/80 dark:border-indigo-500/20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-      <!-- Brand Identity -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-600 to-cyan-500 p-[1.5px] shadow-lg shadow-indigo-500/25 shrink-0">
-          <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
-            <!-- Custom Inline SVG Logo -->
-            <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none">
-              <path d="M16 4L3 10.5L16 17L29 10.5L16 4Z" fill="url(#grad1)" />
-              <path d="M7 14.5V21.5C7 24 11 26.5 16 26.5C21 26.5 25 24 25 21.5V14.5L16 19L7 14.5Z" fill="url(#grad2)" />
-              <defs>
-                <linearGradient id="grad1" x1="3" y1="4" x2="29" y2="17" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#38BDF8" />
-                  <stop offset="1" stop-color="#818CF8" />
-                </linearGradient>
-                <linearGradient id="grad2" x1="7" y1="14.5" x2="25" y2="26.5" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#A855F7" />
-                  <stop offset="1" stop-color="#6366F1" />
-                </linearGradient>
-              </defs>
-            </svg>
-          </div>
-        </div>
-        <div>
-          <div class="flex items-center gap-1.5">
-            <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-none">StudyHub</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-gradient-to-r from-indigo-600 to-cyan-500 text-[10px] font-extrabold text-white uppercase tracking-wider">ULTRA</span>
-          </div>
-          <p id="header-level-tag" class="text-[11px] font-bold text-indigo-600 dark:text-cyan-400 mt-0.5">Lvl 1 Scholar • 0 XP</p>
-        </div>
-      </div>
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #10b981;
+    }
 
-      <!-- Right Live HUD Badges -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Streak Pill -->
-        <div class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-300 text-xs font-extrabold">
-          <i class="fa-solid fa-fire text-amber-500"></i>
-          <span id="header-streak">1d</span>
-        </div>
+    .input-field {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.86rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s;
+    }
 
-        <!-- Today Focus Minutes Pill -->
-        <div class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold">
-          <i class="fa-solid fa-bolt text-cyan-500"></i>
-          <span id="header-minutes">0m</span>
-        </div>
+    .input-field:focus {
+      border-color: var(--accent-primary);
+    }
 
-        <!-- Theme Toggle -->
-        <button onclick="toggleTheme()" aria-label="Toggle Theme" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-200/70 dark:bg-slate-800/90 hover:bg-slate-300 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-amber-300 transition active:scale-90">
-          <i id="theme-icon" class="fa-solid fa-sun"></i>
-        </button>
-      </div>
-    </div>
-  </header>
+    .label-tiny {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
 
-  <!-- MAIN WORKSPACE -->
-  <div class="flex-1 max-w-7xl w-full mx-auto flex flex-col md:flex-row">
+    /* ==========================================================================
+       5. POMODORO FOCUS ARENA & SVG RING
+       ========================================================================== */
+    .mode-pills {
+      display: inline-flex;
+      background: var(--surface-elevated);
+      padding: 5px;
+      border-radius: 15px;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+    }
 
-    <!-- DESKTOP SIDEBAR -->
-    <aside class="hidden md:flex flex-col w-68 shrink-0 border-r border-slate-200/80 dark:border-slate-800/80 p-4 gap-1.5">
-      <div class="text-[11px] font-extrabold uppercase tracking-widest text-slate-400 px-3 py-2">Command Modules</div>
+    .mode-pill {
+      padding: 8px 14px;
+      border-radius: 11px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      transition: 0.2s;
+    }
 
-      <button onclick="switchTab('pomodoro')" data-tab="pomodoro" class="nav-btn active flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-bold transition text-left">
-        <i class="fa-solid fa-stopwatch w-5 text-center text-base"></i>
-        <div>
-          <div>Focus Arena</div>
-          <div class="text-[11px] font-medium opacity-75">Pomodoro & Ambient Audio</div>
-        </div>
-      </button>
+    .mode-pill.active {
+      background: var(--accent-primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+    }
 
-      <button onclick="switchTab('planner')" data-tab="planner" class="nav-btn flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-bold transition text-left">
-        <i class="fa-solid fa-crosshairs w-5 text-center text-base"></i>
-        <div>
-          <div>Exam War-Room</div>
-          <div class="text-[11px] font-medium opacity-75">Countdown, Tasks & Routine</div>
-        </div>
-      </button>
+    .ring-wrapper {
+      position: relative;
+      width: 245px;
+      height: 245px;
+      margin: 6px auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-      <button onclick="switchTab('flashcards')" data-tab="flashcards" class="nav-btn flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-bold transition text-left">
-        <i class="fa-solid fa-brain w-5 text-center text-base"></i>
-        <div>
-          <div>3D Cards & Quiz</div>
-          <div class="text-[11px] font-medium opacity-75">Active Recall & MCQ Battle</div>
-        </div>
-      </button>
+    .ring-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      filter: drop-shadow(0 0 14px rgba(99, 102, 241, 0.32));
+    }
 
-      <button onclick="switchTab('vault')" data-tab="vault" class="nav-btn flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-bold transition text-left">
-        <i class="fa-solid fa-vault w-5 text-center text-base"></i>
-        <div>
-          <div>Formula & Notes</div>
-          <div class="text-[11px] font-medium opacity-75">Cheat-Sheets & Scratchpad</div>
-        </div>
-      </button>
+    .ring-bg {
+      fill: none;
+      stroke: var(--surface-elevated);
+      stroke-width: 11;
+    }
 
-      <button onclick="switchTab('stats')" data-tab="stats" class="nav-btn flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-bold transition text-left">
-        <i class="fa-solid fa-trophy w-5 text-center text-base"></i>
-        <div>
-          <div>XP & Analytics</div>
-          <div class="text-[11px] font-medium opacity-75">Rank, Charts & Backup</div>
-        </div>
-      </button>
+    .ring-progress {
+      fill: none;
+      stroke: url(#timerGrad);
+      stroke-width: 11;
+      stroke-linecap: round;
+      stroke-dasharray: 628.32;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    }
 
-      <!-- Sidebar XP Level Progress Card -->
-      <div class="mt-auto p-4 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-white shadow-lg shadow-indigo-600/25 space-y-2.5">
-        <div class="flex items-center justify-between text-xs font-extrabold">
-          <span id="sidebar-rank-title">Scholar Rank</span>
-          <span id="sidebar-xp-badge" class="px-2 py-0.5 rounded-md bg-white/20 font-mono">0 XP</span>
-        </div>
-        <div class="w-full h-2 bg-black/30 rounded-full overflow-hidden">
-          <div id="sidebar-xp-bar" class="h-full bg-cyan-300 rounded-full transition-all duration-500" style="width: 10%"></div>
-        </div>
-        <div id="sidebar-exam-mini" class="text-[11px] text-indigo-100 font-medium flex items-center justify-between pt-1 border-t border-white/15">
-          <span>Next Exam:</span>
-          <span id="sidebar-exam-days" class="font-bold">Set Date →</span>
-        </div>
-      </div>
-    </aside>
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
 
-    <!-- MAIN CONTENT VIEWPORT -->
-    <main class="flex-1 p-4 sm:p-6 lg:p-8 pb-28 md:pb-10 overflow-y-auto">
+    .timer-status {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+    }
 
-      <!-- =============================================================== -->
-      <!-- TAB 1: FOCUS ARENA (POMODORO + OFFLINE AMBIENT SOUND MIXER)     -->
-      <!-- =============================================================== -->
-      <section id="tab-pomodoro" class="tab-section tab-animate space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Focus Arena</h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Deep focus timer + offline ambient rain/focus sound synthesizer.</p>
-          </div>
-          <button onclick="toggleZenMode()" class="self-start sm:self-auto px-4 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-lg shadow-indigo-600/25 transition active:scale-95">
-            <i class="fa-solid fa-expand"></i> Full-Screen Zen Mode
-          </button>
-        </div>
+    .timer-clock {
+      font-family: var(--font-mono);
+      font-size: 3.1rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin: 4px 0;
+    }
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Main Circular Timer Card -->
-          <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center relative overflow-hidden">
-            <!-- Mode Switcher Pills -->
-            <div class="inline-flex p-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-800/90 mb-6">
-              <button onclick="setTimerMode('work')" id="mode-work-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm transition">
-                Deep Focus
-              </button>
-              <button onclick="setTimerMode('shortBreak')" id="mode-short-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 transition">
-                Short Break
-              </button>
-              <button onclick="setTimerMode('longBreak')" id="mode-long-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 transition">
-                Long Break
-              </button>
-            </div>
+    .subject-chip {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.32);
+      color: var(--accent-cyan);
+    }
 
-            <!-- Glowing SVG Progress Ring -->
-            <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center my-2">
-              <svg class="w-full h-full drop-shadow-[0_0_15px_rgba(99,102,241,0.35)]" viewBox="0 0 220 220">
-                <defs>
-                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#38bdf8" />
-                    <stop offset="50%" stop-color="#6366f1" />
-                    <stop offset="100%" stop-color="#a855f7" />
-                  </linearGradient>
-                </defs>
-                <circle class="text-slate-200 dark:text-slate-800/90" stroke-width="11" stroke="currentColor" fill="transparent" r="96" cx="110" cy="110" />
-                <circle id="timer-ring" class="progress-ring__circle" stroke="url(#ringGrad)" stroke-width="11" stroke-dasharray="603.18" stroke-dashoffset="0" stroke-linecap="round" fill="transparent" r="96" cx="110" cy="110" />
-              </svg>
+    .timer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+    }
 
-              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span id="timer-status-badge" class="text-[11px] font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400 mb-1">READY TO DOMINATE</span>
-                <div id="timer-display" class="font-mono text-5xl sm:text-6xl font-extrabold tracking-tight">25:00</div>
-                <span id="timer-subject-tag" class="mt-2.5 px-3.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-xs font-bold text-indigo-600 dark:text-indigo-300">
-                  🎯 General Study
-                </span>
-              </div>
-            </div>
+    .sound-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
 
-            <!-- Action Controls -->
-            <div class="flex items-center gap-3 mt-6">
-              <button onclick="toggleTimer()" id="timer-start-btn" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-600/30 flex items-center gap-2 transition active:scale-95">
-                <i class="fa-solid fa-play"></i> <span>Start Session</span>
-              </button>
-              <button onclick="resetTimer()" class="p-4 rounded-2xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold transition active:scale-95" title="Reset Timer">
-                <i class="fa-solid fa-rotate-right"></i>
-              </button>
-              <button onclick="completeSessionEarly()" class="p-4 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-bold transition active:scale-95" title="Complete & Claim XP">
-                <i class="fa-solid fa-check"></i>
-              </button>
-            </div>
-          </div>
+    .sound-card {
+      padding: 11px 6px;
+      border-radius: 14px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      transition: 0.2s;
+    }
 
-          <!-- Right Column: Ambient Sound Mixer & Custom Intervals -->
-          <div class="lg:col-span-5 flex flex-col gap-6">
-            <!-- Offline Web Audio Ambient Synthesizer -->
-            <div class="glass-card rounded-3xl p-6 space-y-4">
-              <div class="flex items-center justify-between">
-                <h3 class="font-extrabold text-base flex items-center gap-2">
-                  <i class="fa-solid fa-headphones text-cyan-500"></i> Focus Sound Synth
-                </h3>
-                <span id="audio-status-pill" class="px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-[10px] font-extrabold uppercase text-slate-500">OFF</span>
-              </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400">100% Offline generated ambient waves to block background noise.</p>
+    .sound-card.active {
+      border-color: var(--accent-cyan);
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--accent-cyan);
+    }
 
-              <div class="grid grid-cols-3 gap-2">
-                <button onclick="toggleAmbientSound('rain')" id="snd-r
+    /* ==========================================================================
+       6. FULLSCREEN AMBIENT ZEN OVERLAY
+       ========================================================================== */
+    .zen-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: #040711;
+      color: #ffffff;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .zen-overlay.open {
+      display: flex;
+    }
+
+    .zen-orb {
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.35), rgba(6, 182, 212, 0.12), transparent 70%);
+      filter: blur(28px);
+      animation: zenPulse 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes zenPulse {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.22); opacity: 0.95; }
+    }
+
+    .zen-time {
+      font-family: var(--font-mono);
+      font-size: clamp(4.2rem, 16vw, 8.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(180deg, #ffffff 30%, #93c5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      z-index: 2;
+    }
+
+    /* ==========================================================================
+       7. EXAM WAR-ROOM COUNTDOWN & PLANNER
+       ========================================================================== */
+    .exam-banner {
+      border-radius: var(--radius-xl);
+      background: linear-gradient(135deg, #4f46e5, #7c3aed, #0891b2);
+      color: #ffffff;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 14px 30px -10px rgba(79, 70, 229, 0.5);
+    }
+
+    .countdown-boxes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .cd-box {
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .cd-num {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 800;
+      display: block;
+    }
+
+    .cd-lbl {
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 9px;
+      transition: 0.2s;
+    }
+
+    .task-item.done {
+      opacity: 0.58;
+    }
+
+    .task-item.done .task-text {
+      text-decoration: line-through;
+    }
+
+    .check-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid var(--accent-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #ffffff;
+    }
+
+    .task-item.done .check-circle {
+      background: var(--accent-emerald);
+      border-color: var(--accent-emerald);
+    }
+
+    .prio-tag {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .prio-High { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
+    .prio-Medium { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .prio-Low { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+
+    /* ==========================================================================
+       8. 3D FLASHCARDS & MCQ BATTLE QUIZ
+       ========================================================================== */
+    .flashcard-scene {
+      perspective: 1200px;
+      height: 270px;
+      cursor: pointer;
+      margin: 12px 0 16px;
+    }
+
+    .flashcard-3d {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .flashcard-3d.flipped {
+      transform:
